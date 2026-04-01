@@ -1,15 +1,11 @@
-const wallets = new Map<string, number>();
+import { addTransaction } from "./ledger";
+import { validateUserId } from "./utils/validation";
 
-function validateUserId(userId: string): string {
-  if (!userId || userId.trim() === "") {
-    throw new Error("Invalid userId");
-  }
-  return userId.trim();
-}
+const wallets = new Map<string, number>();
 
 //  Create Wallet
 export function createWallet(userId: string) {
-  const normalizedUserId = validateUserId(userId);
+  const normalizedUserId = validateUserId(userId)
 
   if (wallets.has(normalizedUserId)) {
     throw new Error("Wallet already exists");
@@ -17,7 +13,6 @@ export function createWallet(userId: string) {
 
   const balance = 0;
   wallets.set(normalizedUserId, balance);
-
   return {
     userId: normalizedUserId,
     balance,
@@ -56,10 +51,11 @@ export function credit(userId: string, amount: number) {
   const newBalance = currentBalance + amount;
 
   wallets.set(normalizedUserId, newBalance);
-
+  const transaction = addTransaction(normalizedUserId, amount, "credit")
   return {
     userId: normalizedUserId,
     balance: newBalance,
+    transaction
   };
 }
 
@@ -68,7 +64,7 @@ export function debit(userId: string, amount: number) {
   if (amount <= 0) {
     throw new Error("Invalid amount");
   }
-
+  
   const normalizedUserId = validateUserId(userId);
 
   if (!wallets.has(normalizedUserId)) {
@@ -84,9 +80,10 @@ export function debit(userId: string, amount: number) {
   const newBalance = currentBalance - amount;
 
   wallets.set(normalizedUserId, newBalance);
-
+  const transaction = addTransaction(normalizedUserId, amount, "debit")
   return {
     userId: normalizedUserId,
     balance: newBalance,
+    transaction
   };
 }
